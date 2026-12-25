@@ -12,15 +12,15 @@ pnpm viewer  # from the root: http://localhost:4820
 pnpm check   # in this folder: type-checks and validates every flow
 ```
 
-| Folder                   | What it holds                                                  |
-| ------------------------ | -------------------------------------------------------------- |
-| `model/schema.ts`        | Types: piece, group, flow, step, effect                        |
-| `model/nodes.ts`         | Every piece of Ersa and the lane it sits in                    |
-| `model/roles.ts`         | One plain line per piece                                       |
-| `model/glossary.ts`      | Technical words, each explained in one sentence                |
-| `model/flows/<domain>/`  | One file per flow; each `index.ts` lists them in reading order |
-| `scripts/check-flows.ts` | Checks that every story is connected and fits the screen       |
-| `web/src/`               | The viewer: layout, scene, playback, panels and UI             |
+| Folder                   | What it holds                                                      |
+| ------------------------ | ------------------------------------------------------------------ |
+| `model/schema.ts`        | Types: piece, group, flow, step, effect                            |
+| `model/nodes.ts`         | Every piece of Ersa and the lane it sits in                        |
+| `model/roles.ts`         | One plain line per piece                                           |
+| `model/glossary.ts`      | Technical words, each explained in one sentence                    |
+| `model/flows/<domain>/`  | One file per flow; each `index.ts` lists them in reading order     |
+| `scripts/check-flows.ts` | Checks that every story is connected, in order and fits the screen |
+| `web/src/`               | The viewer: layout, scene, playback, panels and UI                 |
 
 ## Writing a flow
 

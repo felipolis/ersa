@@ -4,7 +4,7 @@ export default defineFlow({
   id: 'close-room',
   title: 'Encerrar a conversa',
   domain: 'ending',
-  teaser: 'O que sobra depois que alguém toca em "Encerrar"?',
+  teaser: 'O que sobra depois que alguém toca em "Encerrar conversa"?',
   summary:
     'Qualquer um dos dois pode encerrar. As chaves são destruídas nos aparelhos e a sala some do servidor. Se alguém tiver gravado os envelopes, não existe mais chave para abrir.',
   steps: [
@@ -15,7 +15,7 @@ export default defineFlow({
       kind: 'crypto',
       label: 'encerrar e apagar',
       detail:
-        'Você toca em "Encerrar" e confirma. O app avisa que não dá para desfazer. O seu cofre apaga tudo antes mesmo de o servidor responder.',
+        'Você toca em "Encerrar conversa" e confirma. O app avisa que não dá para desfazer. O seu cofre apaga tudo antes mesmo de o servidor responder.',
       after: [],
       effect: { type: 'erased', what: 'todas as chaves, mensagens e fotos do seu aparelho' },
     },

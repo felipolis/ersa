@@ -36,7 +36,8 @@ export default defineFlow({
       to: 'yourvault',
       kind: 'response',
       label: 'enviada, não entregue',
-      detail: 'A sua tela mostra "Enviada" e, no topo, "saiu, mas pode voltar".',
+      detail:
+        'A mensagem fica com uma gota só: "Enviada". Pouco depois, o topo da tela avisa: "saiu, mas pode voltar".',
     },
     {
       chapter: 'A outra pessoa volta',
@@ -84,7 +85,7 @@ export default defineFlow({
       kind: 'sealed',
       label: 'envelopes 8 e 9',
       detail:
-        'Chegam em ordem. Se um viesse repetido, o cofre ignoraria: cada chave de mensagem só serve uma vez.',
+        'Chegam em ordem. Se um viesse repetido, o cofre ignoraria: cada envelope tem um número, e ele sabe quais já abriu.',
     },
     {
       from: 'theirvault',

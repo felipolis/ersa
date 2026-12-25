@@ -1,4 +1,4 @@
-// The WebGL layer on top of the SVG map: packets with trails, labels that keep
+// The WebGL layer on top of the SVG map: packets with trails, tags that keep
 // their size at any zoom, pulses where a packet lands, and a ring on the pieces
 // that are working right now. On dark the packets glow (additive light); on
 // light they are drawn as ink, since light added to white disappears.
@@ -20,7 +20,11 @@ export interface ActivePacket {
 const TRAIL = 14;
 const TRAIL_GAP_MS = 22;
 const PULSE_MS = 700;
-const LABEL_FONT = 'Inter Variable, Inter, system-ui, sans-serif';
+const TAG_FONT = 'Inter Variable, Inter, system-ui, sans-serif';
+const TAG_H = 24;
+const TAG_PAD = 10;
+/** Space a tag keeps from the sides of the window. */
+const TAG_MARGIN = 8;
 
 function glowTexture(size: number, stops: [number, string][]): Texture {
   const canvas = document.createElement('canvas');
@@ -82,16 +86,47 @@ class Pool<T extends Container> {
   }
 }
 
+/** A few words on their own plate, so they read over cards, titles and lines alike. */
+class Tag extends Container {
+  private readonly plate = new Graphics();
+  private readonly words = new Text({
+    text: '',
+    resolution: 3,
+    style: { fontFamily: TAG_FONT, fontSize: 12, fontWeight: '600', letterSpacing: 0.2 },
+  });
+  private shown = '';
+
+  constructor() {
+    super();
+    this.addChild(this.plate, this.words);
+  }
+
+  show(text: string, color: number, surface: number): void {
+    const key = `${text}|${color}|${surface}`;
+    if (key === this.shown) return;
+    this.shown = key;
+    this.words.text = text;
+    this.words.style.fill = color;
+    this.words.position.set(TAG_PAD, (TAG_H - this.words.height) / 2);
+    this.plate
+      .clear()
+      .roundRect(0, 0, this.words.width + TAG_PAD * 2, TAG_H, TAG_H / 2)
+      .fill({ color: surface })
+      .stroke({ width: 1.5, color });
+  }
+}
+
 export class PacketLayer {
   private app = new Application();
   private world = new Container();
+  /** In screen pixels, above the world. */
+  private front = new Container();
   private glow!: Texture;
   private core!: Texture;
   private heads!: Pool<Sprite>;
   private halos!: Pool<Sprite>;
   private trails!: Pool<Sprite>;
-  private labels!: Pool<Text>;
-  private badges!: Pool<Text>;
+  private tags!: Pool<Tag>;
   private rings!: Graphics;
   private ready = false;
   private destroyed = false;
@@ -106,10 +141,6 @@ export class PacketLayer {
     return paletteOf(this.theme).glow ? 'add' : 'normal';
   }
 
-  private get outline(): number {
-    return hexToNumber(paletteOf(this.theme).canvas.surface);
-  }
-
   /** Repaint pooled pieces made under the other theme. */
   private applyTheme(theme: ThemeName): void {
     this.theme = theme;
@@ -117,9 +148,6 @@ export class PacketLayer {
     this.rings.blendMode = blend;
     for (const pool of [this.trails, this.halos, this.heads])
       for (const sprite of pool.all) sprite.blendMode = blend;
-    for (const pool of [this.labels, this.badges])
-      for (const text of pool.all)
-        text.style.stroke = { color: this.outline, width: 4, join: 'round' };
   }
 
   async mount(host: HTMLElement): Promise<void> {
@@ -136,7 +164,7 @@ export class PacketLayer {
       return;
     }
     host.appendChild(this.app.canvas);
-    this.app.stage.addChild(this.world);
+    this.app.stage.addChild(this.world, this.front);
 
     this.glow = glowTexture(128, [
       [0, 'rgba(255,255,255,0.95)'],
@@ -163,21 +191,7 @@ export class PacketLayer {
     this.trails = new Pool(this.world, sprite(this.glow));
     this.halos = new Pool(this.world, sprite(this.glow));
     this.heads = new Pool(this.world, sprite(this.core));
-    const text = (size: number, weight: '600' | '700') => () =>
-      new Text({
-        text: '',
-        resolution: 3,
-        style: {
-          fontFamily: LABEL_FONT,
-          fontSize: size,
-          fontWeight: weight,
-          fill: 0xffffff,
-          stroke: { color: this.outline, width: 4, join: 'round' },
-          letterSpacing: 0.2,
-        },
-      });
-    this.labels = new Pool(this.world, text(12, '600'));
-    this.badges = new Pool(this.world, text(12, '700'));
+    this.tags = new Pool(this.front, () => new Tag());
     this.ready = true;
   }
 
@@ -204,8 +218,7 @@ export class PacketLayer {
     this.heads.begin();
     this.halos.begin();
     this.trails.begin();
-    this.labels.begin();
-    this.badges.begin();
+    this.tags.begin();
     this.rings.clear();
 
     for (const { entry, time } of packets) {
@@ -239,12 +252,13 @@ export class PacketLayer {
         head.scale.set((10 / 32) * px * 1.4);
 
         if (!showText) continue;
-        const label = this.labels.next();
-        if (label.text !== entry.step.label) label.text = entry.step.label;
-        label.style.fill = color;
-        label.alpha = emphasis;
-        label.scale.set(px);
-        label.position.set(p.x + 12 * px, p.y - 24 * px);
+        this.tag(
+          entry.step.label,
+          color,
+          p.x * camera.k + 10,
+          p.y * camera.k - TAG_H - 10,
+          emphasis,
+        );
         continue;
       }
 
@@ -255,21 +269,29 @@ export class PacketLayer {
 
       const text = effectBadge(entry.step.effect);
       if (text && showText && since < 1600) {
-        const badge = this.badges.next();
-        if (badge.text !== text) badge.text = text;
-        badge.style.fill = color;
-        const rise = Math.min(1, since / 1600);
-        badge.alpha = rise < 0.75 ? 1 : 1 - (rise - 0.75) / 0.25;
-        badge.scale.set(px);
-        badge.position.set(target.x + 10, target.y - (10 + 26 * rise) * px - 14 * px);
+        // Sits on the top edge of the card, never over its icon or its name.
+        const over = Math.min(TAG_H / 2, 12 * camera.k);
+        const fade = Math.min(1, (1600 - since) / 400);
+        this.tag(text, color, (target.x + 14) * camera.k, target.y * camera.k - TAG_H + over, fade);
       }
     }
 
     this.heads.end();
     this.halos.end();
     this.trails.end();
-    this.labels.end();
-    this.badges.end();
+    this.tags.end();
+  }
+
+  /** Where it would start, in the scaled world; it moves sideways to stay whole in the window. */
+  private tag(text: string, color: number, x: number, y: number, alpha: number): void {
+    const { camera } = this;
+    const width = this.app.screen.width;
+    if (camera.x + x < 0 || camera.x + x > width) return;
+    const tag = this.tags.next();
+    tag.show(text, color, hexToNumber(paletteOf(this.theme).canvas.surface));
+    tag.alpha = alpha;
+    const right = width - tag.width - TAG_MARGIN;
+    tag.position.set(Math.max(TAG_MARGIN, Math.min(camera.x + x, right)), camera.y + y);
   }
 
   private pulse(rect: Rect, color: number, t: number, px: number): void {

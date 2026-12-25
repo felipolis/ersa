@@ -10,7 +10,7 @@ interface Palette {
   /** Accent of each kind of piece. */
   kind: Record<NodeKind, string>;
   lang: Record<Lang, string>;
-  /** Page colour behind the packets, for the outline of their labels (WebGL cannot read CSS). */
+  /** Page colour behind the packets, for the plate of their tags (WebGL cannot read CSS). */
   canvas: { surface: string };
   /** Packets glow on dark and sit on paper in light. */
   glow: boolean;

@@ -41,7 +41,7 @@ export const glossary: readonly Term[] = [
     term: 'Época',
     match: ['épocas', 'época'],
     plain:
-      'Um período da conversa com as suas próprias chaves. Quando muda a época, as chaves antigas são destruídas.',
+      'Um período da conversa com as suas próprias chaves. Quando ela muda, nascem chaves novas, e as antigas somem logo depois.',
   },
   // ── algorithms ──
   {
@@ -90,7 +90,7 @@ export const glossary: readonly Term[] = [
   {
     term: 'Passe',
     match: ['passes', 'passe'],
-    plain: 'Um crachá assinado que vale 60 segundos, uma vez só e para uma sala só.',
+    plain: 'Um crachá assinado que vale 60 segundos, para uma sala só e um serviço só.',
   },
   {
     term: 'TLS',

@@ -74,7 +74,7 @@ export default defineFlow({
         'O cofre mostra um passe de 60 segundos e pede acesso ao repassador (TURN). A outra pessoa faz o mesmo do lado dela.',
       effect: {
         type: 'checks',
-        checks: ['passe assinado pelas Salas', 'primeira vez que é usado', 'vale só para chamadas'],
+        checks: ['passe assinado pelas Salas', 'dentro dos 60 segundos', 'vale só para chamadas'],
       },
     },
     {

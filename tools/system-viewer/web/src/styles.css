@@ -1762,6 +1762,23 @@ kbd {
     padding: 0 8px;
   }
 
+  /* The title gets the room: "Só o mapa", in the options, does what the × does. */
+  .topbar > .icon-btn,
+  .flow-switch small,
+  .narration-keys,
+  .clock {
+    display: none;
+  }
+
+  .flow-switch strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 14px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
   .menu .seg {
     gap: 5px;
     padding: 6px 8px;

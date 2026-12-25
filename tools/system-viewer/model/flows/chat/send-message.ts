@@ -30,7 +30,7 @@ export default defineFlow({
       label: 'envelope',
       detail:
         'O envelope sai pela linha que já está aberta. Um "oi" e um parágrafo têm o mesmo tamanho, então nem o tamanho entrega o assunto.',
-      payload: { epoca: 1, bytes: 4096, conteudo: '9c41e07b…' },
+      payload: { numero: 7, bytes: 4096, conteudo: '9c41e07b…' },
       effect: { type: 'blind', sees: '4.096 bytes embaralhados', truth: '"Cheguei"' },
     },
     {
@@ -105,7 +105,7 @@ export default defineFlow({
       to: 'yourvault',
       kind: 'sealed',
       label: 'entregue',
-      detail: 'Você recebe a confirmação, e a tela marca "Entregue".',
+      detail: 'Você recebe a confirmação, e a gota ao lado da hora vira duas: "Entregue".',
     },
   ],
 });

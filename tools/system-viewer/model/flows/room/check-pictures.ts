@@ -31,6 +31,7 @@ export default defineFlow({
       detail: 'O cofre da outra pessoa responde com o número que sorteou.',
     },
     {
+      id: 'revealed',
       from: 'yourvault',
       to: 'theirvault',
       kind: 'sealed',
@@ -63,7 +64,7 @@ export default defineFlow({
       kind: 'crypto',
       label: '🐢 🎸 🍄 🚀',
       detail: 'O cofre da outra pessoa faz a mesma conta e mostra as mesmas figuras.',
-      after: [],
+      after: ['revealed'],
     },
     {
       chapter: 'Falar por outro canal',

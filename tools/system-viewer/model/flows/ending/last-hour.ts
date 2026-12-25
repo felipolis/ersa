@@ -28,6 +28,7 @@ export default defineFlow({
       after: [],
     },
     {
+      id: 'gone',
       chapter: 'O prazo acaba',
       from: 'yourvault',
       to: 'yourscreen',
@@ -39,6 +40,7 @@ export default defineFlow({
       effect: { type: 'erased', what: 'todas as chaves, mensagens e fotos do seu aparelho' },
     },
     {
+      id: 'gone-too',
       from: 'theirvault',
       to: 'theirscreen',
       kind: 'erase',
@@ -55,7 +57,7 @@ export default defineFlow({
       label: 'prazo vencido',
       detail:
         'A sala foi escrita com hora para sumir. A memória apaga sozinha, e não há cópia em disco.',
-      after: [],
+      after: ['gone', 'gone-too'],
       effect: { type: 'erased', what: 'room:{7Qm4…}' },
     },
   ],

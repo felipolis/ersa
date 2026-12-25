@@ -29,7 +29,7 @@ export interface Layout {
   bounds: Rect;
 }
 
-const NODE_W = 216;
+const NODE_W = 240;
 const NODE_H = 84;
 const NODE_GAP_X = 18;
 const NODE_GAP_Y = 18;

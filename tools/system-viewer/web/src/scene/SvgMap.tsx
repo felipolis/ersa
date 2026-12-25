@@ -43,27 +43,6 @@ export interface MapState {
   selected: string | null;
 }
 
-function clip(text: string, max: number): string {
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
-}
-
-/** Break at spaces into at most `lines` lines of `max` chars; the last one is clipped. */
-function wrap(text: string, max: number, lines: number): string[] {
-  const out: string[] = [];
-  let line = '';
-  for (const word of text.split(' ')) {
-    const next = line ? `${line} ${word}` : word;
-    if (next.length <= max || !line) line = next;
-    else {
-      out.push(line);
-      line = word;
-    }
-  }
-  if (line) out.push(line);
-  if (out.length <= lines) return out;
-  return [...out.slice(0, lines - 1), clip(out.slice(lines - 1).join(' '), max)];
-}
-
 interface Props {
   layout: Layout;
   state: MapState;
@@ -189,21 +168,14 @@ export const SvgMap = memo(function SvgMap({
                 strokeWidth={2}
               />
               <text x={24 + icon} y={focus ? 31 : 27} className="node-label">
-                {clip(node.label, focus ? 22 : 18)}
+                {node.label}
               </text>
               <text x={24 + icon} y={focus ? 50 : 44} className="node-tech">
-                {clip(node.tech, focus ? 28 : 24)}
+                {node.tech}
               </text>
-              {(focus ? wrap(roleOf(id), 36, 2) : [clip(roleOf(id), 29)]).map((line, i, all) => (
-                <text
-                  key={i}
-                  x={14}
-                  y={rect.h - 14 - (all.length - 1 - i) * 16}
-                  className="node-role"
-                >
-                  {line}
-                </text>
-              ))}
+              <text x={14} y={rect.h - 14} className="node-role">
+                {roleOf(id)}
+              </text>
             </g>
           );
         })}

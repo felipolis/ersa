@@ -82,6 +82,7 @@ export default defineFlow({
       effect: { type: 'erased', what: 'o segredo e o código deste convite' },
     },
     {
+      id: 'shut',
       from: 'yourvault',
       to: 'rooms',
       kind: 'erase',
@@ -89,6 +90,7 @@ export default defineFlow({
       detail: 'O link não abre mais nada, nem para o espião nem para a outra pessoa.',
     },
     {
+      id: 'warned',
       from: 'yourvault',
       to: 'yourscreen',
       kind: 'crypto',
@@ -105,6 +107,7 @@ export default defineFlow({
       label: 'link e código juntos',
       detail:
         'Se você mandar o código na mesma conversa do link, o espião tem os dois e entra. A outra pessoa fica de fora e percebe. Por isso o código vai por voz.',
+      after: ['shut', 'warned'],
       effect: {
         type: 'checks',
         checks: [

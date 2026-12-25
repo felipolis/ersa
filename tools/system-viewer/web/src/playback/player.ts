@@ -205,9 +205,10 @@ class Player {
     this.changed();
   }
 
-  /** Play until the next packet arrives, then pause. */
+  /** Play until the next packet arrives, then pause. Asked again on the way, skips to there. */
   nextStep(): void {
     if (this.mode !== 'flow' || !this.schedule) return;
+    if (this.pauseAt !== null) this.time = this.pauseAt;
     const upcoming = this.schedule.steps
       .map((entry) => entry.arrive)
       .filter((at) => at > this.time + 1);

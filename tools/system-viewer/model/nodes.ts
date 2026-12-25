@@ -55,7 +55,7 @@ export const nodes = [
   {
     id: 'site',
     label: 'Site',
-    tech: 'arquivos prontos',
+    tech: 'Caddy · arquivos prontos',
     kind: 'edge',
     group: 'door',
     lines: ['mesmos arquivos para todo mundo', 'só roda código do próprio site'],
@@ -139,7 +139,7 @@ export const nodes = [
     tech: 'OpenTelemetry · Grafana',
     kind: 'infra',
     group: 'platform',
-    lines: ['só totais: salas abertas, erros', 'sem sala, sem IP, sem pessoa'],
+    lines: ['só totais: salas criadas, conexões', 'sem sala, sem IP, sem pessoa'],
   },
 
   // ── outside ──

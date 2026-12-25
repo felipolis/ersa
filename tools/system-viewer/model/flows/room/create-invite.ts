@@ -84,10 +84,15 @@ export default defineFlow({
       label: 'cria a sala',
       detail:
         'Sai o pedido com o nome da sala e a impressão digital da prova. O segredo não vai junto. O caminho já é protegido por TLS híbrido.',
-      payload: { sala: '7Qm4…', provaHash: 'b19e…', conta: 'resolvida' },
+      payload: {
+        sala: '7Qm4…',
+        provaHash: 'b19e…',
+        metadeDaChave: 'para você poder voltar',
+        conta: 'resolvida',
+      },
       effect: {
         type: 'blind',
-        sees: 'sala 7Qm4… e um código',
+        sees: 'sala 7Qm4… e números embaralhados',
         truth: 'O segredo que abre tudo ficou no seu aparelho.',
       },
     },

@@ -1,7 +1,8 @@
 // Checks what the type checker cannot: every flow is a connected story that the
-// player can animate, and every piece's name and technology fit on its card. Run with `pnpm check` (tsc + this).
+// player can animate, and every piece's words fit on its card. Run with `pnpm check` (tsc + this).
 import { domainLabels, flows } from '../model/flows/index.ts';
 import { nodes } from '../model/nodes.ts';
+import { roles } from '../model/roles.ts';
 import type { Effect, NodeKind, Step } from '../model/schema.ts';
 
 const kindOf = new Map<string, NodeKind>(nodes.map((node) => [node.id, node.kind]));
@@ -15,9 +16,10 @@ const EFFECT_TARGETS: Record<Effect['type'], readonly NodeKind[]> = {
   blind: ['edge', 'service', 'cache', 'infra', 'threat'],
 };
 
-/** The map clips a card's name and its technology line past these many characters. */
+/** How many characters fit on each line of a card. */
 const NAME_ON_CARD = 17;
 const TECH_ON_CARD = 24;
+const ROLE_ON_CARD = 34;
 
 const LIMITS = { label: 30, detail: 260, title: 48, summary: 420, teaser: 80, chapter: 40 };
 /** A long story needs chapters so a newcomer can follow it. */
@@ -31,6 +33,8 @@ for (const node of nodes) {
     problems.push(`piece ${node.id}: name longer than ${NAME_ON_CARD} (${node.label})`);
   if (node.tech.length > TECH_ON_CARD)
     problems.push(`piece ${node.id}: tech longer than ${TECH_ON_CARD} (${node.tech})`);
+  if (roles[node.id].length > ROLE_ON_CARD)
+    problems.push(`piece ${node.id}: role longer than ${ROLE_ON_CARD} (${roles[node.id]})`);
 }
 
 for (const flow of flows) {
@@ -54,6 +58,9 @@ for (const flow of flows) {
   }
 
   const byId = new Map<string, { step: Step; index: number }>();
+  /** Everything that already happened when each step leaves, itself included. */
+  const past: Set<number>[] = [];
+  let chapterStart = 0;
   flow.steps.forEach((step, index) => {
     const at = `${where} step ${index + 1} (${step.label})`;
     if (step.id) {
@@ -74,15 +81,27 @@ for (const flow of flows) {
 
     // Dependencies: explicit ids must exist and come earlier; default is the previous step.
     const deps: Step[] = [];
+    const before = new Set([index]);
+    const follow = (dep: number) => {
+      deps.push(flow.steps[dep]!);
+      for (const earlier of past[dep]!) before.add(earlier);
+    };
     if (step.after) {
       for (const id of step.after) {
         const dep = byId.get(id);
         if (!dep) problems.push(`${at}: waits on unknown or later step "${id}"`);
-        else deps.push(dep.step);
+        else follow(dep.index);
       }
     } else if (index > 0) {
-      deps.push(flow.steps[index - 1]!);
+      follow(index - 1);
     }
+    past.push(before);
+
+    // Order: a chapter only begins when everything in the earlier ones is over.
+    if (step.chapter) chapterStart = index;
+    const pending = flow.steps.findIndex((_, i) => i < chapterStart && !before.has(i));
+    if (pending >= 0)
+      problems.push(`${at}: leaves before step ${pending + 1}, of an earlier chapter, is over`);
 
     // Continuity: a packet leaves from where the story already is, unless a new
     // chapter opens with someone acting on their own (the other person taps the link).

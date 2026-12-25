@@ -32,13 +32,13 @@ export default defineFlow({
       },
     },
     {
+      chapter: 'Enquanto você está conectado',
       from: 'relay',
       to: 'roomstate',
       kind: 'write',
       label: 'ainda está aqui',
       detail:
-        'Enquanto você está conectado, o Mensageiro empurra o prazo para a frente. A senha dele no Redis deixa renovar, mas não deixa ler a metade.',
-      after: [],
+        'De tempos em tempos, o Mensageiro empurra o prazo para a frente. A senha dele no Redis deixa renovar, mas não deixa ler a metade.',
       effect: { type: 'memory', key: 'share:{7Qm4…}:host', op: 'expire', value: 'mais 1 h' },
     },
     {
