@@ -142,29 +142,36 @@ pnpm infra:down
 The keys stay at the ends. In the middle, three small services in Rust, each with a single job:
 
 ```mermaid
+---
+config:
+  look: classic
+  layout: dagre
+  flowchart:
+    wrappingWidth: 260
+---
 flowchart TB
   accTitle: The architecture of Ersa
   accDescr: The two devices hold the keys. The server between them only carries what it cannot read.
 
   subgraph you["<b>Your device</b>"]
-    yourScreen("<b>Screen</b><br/><small>React</small>")
-    yourVault("<b>🔑 Vault</b><br/><small>Rust in WebAssembly</small><br/><small>the keys stay here</small>")
+    yourScreen("<b>Screen</b><br/>React")
+    yourVault("<b>🔑 Vault</b><br/>Rust in WebAssembly<br/>the keys stay here")
     yourScreen <--> yourVault
   end
 
   subgraph them["<b>The other device</b>"]
-    theirScreen("<b>Screen</b><br/><small>React</small>")
-    theirVault("<b>🔑 Vault</b><br/><small>Rust in WebAssembly</small><br/><small>the keys stay here</small>")
+    theirScreen("<b>Screen</b><br/>React")
+    theirVault("<b>🔑 Vault</b><br/>Rust in WebAssembly<br/>the keys stay here")
     theirScreen <--> theirVault
   end
 
   subgraph server["<b>Server: carries what it cannot read</b>"]
-    gateway{{"<b>Gateway</b><br/><small>Envoy, the front door</small>"}}
-    rooms("<b>Rooms</b><br/><small>creates and destroys</small>")
-    relay("<b>Relay</b><br/><small>carries the envelopes</small>")
-    calls("<b>Calls</b><br/><small>lets a call in</small>")
-    redis[("<b>Redis</b><br/><small>in memory only, with a deadline</small>")]
-    turn("<b>coturn</b><br/><small>passes on voice and video</small>")
+    gateway{{"<b>Gateway</b><br/>Envoy, the front door"}}
+    rooms("<b>Rooms</b><br/>creates and destroys")
+    relay("<b>Relay</b><br/>carries the envelopes")
+    calls("<b>Calls</b><br/>lets a call in")
+    redis[("<b>Redis</b><br/>in memory only, with a deadline")]
+    turn("<b>coturn</b><br/>passes on voice and video")
     gateway --> rooms & relay & calls
     rooms & relay --> redis
     calls --> turn

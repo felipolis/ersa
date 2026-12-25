@@ -142,29 +142,36 @@ pnpm infra:down
 As chaves ficam nas pontas. No meio, três serviços pequenos em Rust, cada um com uma tarefa só:
 
 ```mermaid
+---
+config:
+  look: classic
+  layout: dagre
+  flowchart:
+    wrappingWidth: 260
+---
 flowchart TB
   accTitle: A arquitetura do Ersa
   accDescr: Os dois aparelhos guardam as chaves. O servidor, entre eles, só carrega o que não consegue ler.
 
   subgraph you["<b>Seu aparelho</b>"]
-    yourScreen("<b>Tela</b><br/><small>React</small>")
-    yourVault("<b>🔑 Cofre</b><br/><small>Rust em WebAssembly</small><br/><small>as chaves ficam aqui</small>")
+    yourScreen("<b>Tela</b><br/>React")
+    yourVault("<b>🔑 Cofre</b><br/>Rust em WebAssembly<br/>as chaves ficam aqui")
     yourScreen <--> yourVault
   end
 
   subgraph them["<b>O outro aparelho</b>"]
-    theirScreen("<b>Tela</b><br/><small>React</small>")
-    theirVault("<b>🔑 Cofre</b><br/><small>Rust em WebAssembly</small><br/><small>as chaves ficam aqui</small>")
+    theirScreen("<b>Tela</b><br/>React")
+    theirVault("<b>🔑 Cofre</b><br/>Rust em WebAssembly<br/>as chaves ficam aqui")
     theirScreen <--> theirVault
   end
 
   subgraph server["<b>Servidor: carrega sem conseguir ler</b>"]
-    gateway{{"<b>Gateway</b><br/><small>Envoy, a porta de entrada</small>"}}
-    rooms("<b>Salas</b><br/><small>cria e destrói</small>")
-    relay("<b>Mensageiro</b><br/><small>leva os envelopes</small>")
-    calls("<b>Chamadas</b><br/><small>libera voz e vídeo</small>")
-    redis[("<b>Redis</b><br/><small>só na memória, com prazo</small>")]
-    turn("<b>coturn</b><br/><small>repassa voz e vídeo</small>")
+    gateway{{"<b>Gateway</b><br/>Envoy, a porta de entrada"}}
+    rooms("<b>Salas</b><br/>cria e destrói")
+    relay("<b>Mensageiro</b><br/>leva os envelopes")
+    calls("<b>Chamadas</b><br/>libera voz e vídeo")
+    redis[("<b>Redis</b><br/>só na memória, com prazo")]
+    turn("<b>coturn</b><br/>repassa voz e vídeo")
     gateway --> rooms & relay & calls
     rooms & relay --> redis
     calls --> turn
