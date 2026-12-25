@@ -96,6 +96,8 @@ services:
         "--static-auth-secret=${TURN_SECRET}",
       ]
     volumes: ["./calls:/config:ro"]
+    # Without this, Docker would leave a volume behind every time Ersa is turned off.
+    tmpfs: [/var/lib/coturn]
     ports:
       - "3478:3478/tcp"
       - "3478:3478/udp"

@@ -136,6 +136,13 @@ pnpm infra:down
 | `pnpm test:e2e`         | Whole conversations, in Chromium and Firefox               | `dev` or `stack:up` |
 | `pnpm test:extremes`    | Kills servers in the middle of a conversation; 100 MB file | `stack:up`          |
 | `pnpm format`           | Tidies the style of the code                               |                     |
+| `pnpm clean:all`        | Turns Ersa off and deletes everything it put on the disk   |                     |
+
+Building fills the disk: the `target` folder of Rust alone passes 15 GB in two days.
+`pnpm clean:all` deletes the builds, the installed dependencies, the test results and everything of
+Ersa in Docker, the downloaded images included. It leaves the secrets of your computer, and what
+other projects also use. Close your editor and `pnpm dev` first. To come back, run `pnpm install`;
+the first time takes a while again.
 
 ## How it is built
 
@@ -218,6 +225,7 @@ tools/
   build-vault/      Builds the vault, always with the same result
   site-watch/       Checks that the site delivers what was published
   system-viewer/    The architecture, animated
+  clean.ts          Deletes everything generated, for `pnpm clean:all`
 ```
 
 Three rules hold it up:

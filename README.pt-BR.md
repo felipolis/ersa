@@ -136,6 +136,13 @@ pnpm infra:down
 | `pnpm test:e2e`         | Conversas inteiras, em Chromium e Firefox                 | `dev` ou `stack:up` |
 | `pnpm test:extremes`    | Derruba servidores no meio da conversa; arquivo de 100 MB | `stack:up`          |
 | `pnpm format`           | Arruma o estilo do código                                 |                     |
+| `pnpm clean:all`        | Desliga o Ersa e apaga tudo o que ele pôs no disco        |                     |
+
+Compilar enche o disco: só a pasta `target`, do Rust, passa de 15 GB em dois dias. O
+`pnpm clean:all` apaga as construções, as dependências instaladas, os resultados de testes e tudo o
+que é do Ersa no Docker, inclusive as imagens baixadas. Ficam os segredos do seu computador e o que
+outros projetos também usam. Feche antes o editor e o `pnpm dev`. Para voltar, rode `pnpm install`; a
+primeira vez demora de novo.
 
 ## Como é feito
 
@@ -218,6 +225,7 @@ tools/
   build-vault/      Constrói o cofre, sempre com o mesmo resultado
   site-watch/       Confere se o site entrega o que foi publicado
   system-viewer/    A arquitetura, animada
+  clean.ts          Apaga tudo o que foi gerado, para o `pnpm clean:all`
 ```
 
 Três regras sustentam tudo:

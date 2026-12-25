@@ -270,6 +270,7 @@ ersa/
     build-vault/     compila e empacota o cofre
     site-watch/      confere se o site entrega o que foi publicado
     system-viewer/   esta arquitetura, animada
+    clean.ts         apaga tudo o que foi gerado no disco
   docs/
 ```
 
