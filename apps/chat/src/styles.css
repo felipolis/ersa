@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@import "@ersa/design/theme.css";
+
+@theme {
+  --animate-shake: shake 0.4s ease-in-out;
+  --animate-ripple: ripple 2.4s ease-out infinite both;
+
+  @keyframes shake {
+    25% {
+      transform: translateX(-0.5rem);
+    }
+    50% {
+      transform: translateX(0.5rem);
+    }
+    75% {
+      transform: translateX(-0.25rem);
+    }
+  }
+
+  @keyframes ripple {
+    from {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2);
+    }
+  }
+}
+
+.scenery::before {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: min(75dvh, 56vw + 12rem);
+  background: var(--scenery) bottom / cover;
+  content: "";
+  mask-image: linear-gradient(transparent, #000 40%);
+}
+
+:root {
+  --scenery: url("@ersa/design/images/dawn.webp");
+}
+
+:root[data-theme="night"] {
+  --scenery: url("@ersa/design/images/night.webp");
+}
+
+/* The end of a conversation: each bubble rises and fades like the dew when the sun comes. */
+.evaporating {
+  pointer-events: none;
+
+  & li {
+    animation: evaporate 1.1s ease-in forwards;
+
+    &:nth-last-child(3n + 1) {
+      animation-delay: 0.35s;
+    }
+
+    &:nth-last-child(3n + 2) {
+      animation-delay: 0.7s;
+    }
+  }
+}
+
+@keyframes evaporate {
+  30% {
+    opacity: 1;
+    transform: translateY(0.3rem) scale(1.02);
+  }
+  to {
+    filter: blur(14px);
+    opacity: 0;
+    transform: translateY(-9rem) scale(1.25);
+  }
+}

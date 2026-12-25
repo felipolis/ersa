@@ -1,0 +1,25 @@
+{
+  "name": "@ersa/site",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "The page that explains Ersa, at an address of its own",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "typecheck": "astro sync && tsc --runExternalCode"
+  },
+  "dependencies": {
+    "@ersa/design": "workspace:*",
+    "@lucide/astro": "^1.96.0",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "@ersa/tsconfig": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
+  }
+}

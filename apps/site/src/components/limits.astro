@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import shield from '@ersa/design/images/shield.webp';
+import type { Language } from '../language/portuguese.ts';
+
+interface Props {
+  words: Language['limits'];
+}
+
+const { title, items } = Astro.props.words;
+---
+
+<section class="bg-coral px-5 py-20 text-ink sm:px-8 sm:py-24">
+  <div class="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1fr_1.5fr]">
+    <Image src={shield} alt="" height={640} class="mx-auto h-64 w-auto lg:h-80" />
+    <div>
+      <h2 class="text-4xl sm:text-5xl">{title}</h2>
+      <ul class="mt-7 flex flex-col gap-5">
+        {
+          items.map((item) => (
+            <li class="border-l-4 border-ink pl-5 text-lg leading-snug sm:text-xl">{item}</li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

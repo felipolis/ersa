@@ -1,0 +1,14 @@
+syntax = "proto3";
+package ersa.calls;
+
+message AccessRequest {
+  bytes pass = 1;
+}
+
+// A short-lived password for the call relay.
+message AccessReply {
+  repeated string urls = 1;
+  string username = 2;
+  string credential = 3;
+  uint64 expires_at_ms = 4;
+}

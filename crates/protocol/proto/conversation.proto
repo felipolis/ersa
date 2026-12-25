@@ -1,0 +1,169 @@
+syntax = "proto3";
+package ersa.conversation;
+
+// What one vault tells the other. The relay only ever sees it sealed, cut into equal envelopes.
+message Letter {
+  oneof kind {
+    // The spoken code, checked with CPace: the code itself is never sent.
+    CodeOpen code_open = 1;
+    CodeReply code_reply = 2;
+    // The proof of the code and the guest's one-time lock, for the host to close the group.
+    Lock lock = 3;
+    CodeRefused code_refused = 4;
+    // The host lost the exchange when its page reloaded; start again, nothing was spent.
+    CodeRestart code_restart = 5;
+    Welcome welcome = 6;
+    // An MLS message. Everything below this line travels inside one.
+    bytes group = 7;
+  }
+}
+
+message CodeOpen {
+  bytes share = 1;
+}
+
+message CodeReply {
+  bytes share = 1;
+}
+
+message CodeRestart {}
+
+message Lock {
+  bytes key_package = 1;
+  // Ties the lock to the invite and, when there is one, to the spoken code.
+  bytes tag = 2;
+  // Proves the guest typed the right code. Empty without a code.
+  bytes code_proof = 3;
+}
+
+message CodeRefused {
+  uint32 tries_left = 1;
+}
+
+// Opens only with the invite and the code, so it also proves the host knew both.
+message Welcome {
+  bytes welcome = 1;
+}
+
+// The content of an MLS message.
+message Content {
+  // Grows by one, so a message that vanished on the way is noticed.
+  uint64 number = 1;
+  uint64 sent_at_ms = 2;
+  oneof kind {
+    Hello hello = 3;
+    Text text = 4;
+    Seen seen = 5;
+    Typing typing = 6;
+    Reaction reaction = 7;
+    FileOffer file_offer = 8;
+    FileRequest file_request = 9;
+    FileDone file_done = 10;
+    FileCancel file_cancel = 11;
+    CallSignal call = 12;
+    WordsCommit words_commit = 13;
+    WordsNumber words_number = 14;
+  }
+}
+
+// First message of the guest: tells the host that the group works on both sides.
+message Hello {}
+
+message Text {
+  uint64 message = 1;
+  string text = 2;
+}
+
+message Seen {
+  uint64 up_to = 1;
+}
+
+message Typing {}
+
+message Reaction {
+  // Whether the message reacted to was sent by whoever reacts.
+  bool own = 1;
+  uint64 message = 2;
+  // Empty to take the reaction back.
+  string emoji = 3;
+}
+
+message FileOffer {
+  uint64 message = 1;
+  bytes transfer = 2;
+  bytes key = 3;
+  string name = 4;
+  string kind = 5;
+  uint64 size = 6;
+}
+
+// Asks for the pieces of a file, from the first one still missing.
+message FileRequest {
+  bytes transfer = 1;
+  uint32 from = 2;
+}
+
+message FileDone {
+  bytes transfer = 1;
+}
+
+message FileCancel {
+  bytes transfer = 1;
+}
+
+// One side promises its number before seeing the other's, so nobody can pick the words.
+message WordsCommit {
+  bytes hash = 1;
+}
+
+message WordsNumber {
+  bytes number = 1;
+}
+
+message CallSignal {
+  bytes call = 1;
+  oneof kind {
+    CallInvite invite = 2;
+    CallAccept accept = 3;
+    CallHangup hangup = 4;
+    CallDescription description = 5;
+    CallCandidate candidate = 6;
+    CallMedia media = 7;
+  }
+}
+
+message CallInvite {
+  bool video = 1;
+  // Both directions of the SFrame keys come from this secret.
+  bytes secret = 2;
+}
+
+message CallAccept {}
+
+message CallHangup {
+  enum Reason {
+    REASON_UNSPECIFIED = 0;
+    REASON_ENDED = 1;
+    REASON_DECLINED = 2;
+    REASON_UNANSWERED = 3;
+    REASON_BUSY = 4;
+    REASON_FAILED = 5;
+  }
+  Reason reason = 1;
+}
+
+message CallDescription {
+  bool offer = 1;
+  string sdp = 2;
+}
+
+message CallCandidate {
+  string candidate = 1;
+  string mid = 2;
+  uint32 line = 3;
+}
+
+message CallMedia {
+  bool microphone = 1;
+  bool camera = 2;
+}

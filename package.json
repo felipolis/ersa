@@ -1,0 +1,32 @@
+{
+  "name": "ersa",
+  "private": true,
+  "license": "MIT",
+  "description": "Conversations for two that vanish like dew: no account, no history, post-quantum end-to-end encryption",
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "pnpm infra:up && turbo run dev --filter=!@ersa/system-viewer",
+    "viewer": "pnpm --filter @ersa/system-viewer dev",
+    "build": "turbo run build",
+    "check": "pnpm check:rust && pnpm check:web",
+    "check:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace --exclude service-tests",
+    "check:web": "biome check . && turbo run typecheck test",
+    "test:integration": "turbo run test:integration",
+    "test:e2e": "turbo run test:e2e",
+    "test:extremes": "turbo run test:extremes",
+    "format": "biome check --write . && cargo fmt --all",
+    "infra:up": "node infra/local/up.ts",
+    "infra:down": "node infra/local/down.ts",
+    "stack:up": "node infra/local/up.ts --everything"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "catalog:",
+    "turbo": "2.11.17",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "build-vault"
+description = "Turns the vault into a package the browser can import"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# Has to be the exact version the vault was compiled with.
+wasm-bindgen-cli-support = "=0.2.131"

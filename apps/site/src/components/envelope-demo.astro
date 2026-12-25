@@ -1,0 +1,45 @@
+---
+import type { Language } from '../language/portuguese.ts';
+
+interface Props {
+  words: Language['envelope'];
+}
+
+const { title, lead, label, example, mine, theirs, size, note } = Astro.props.words;
+---
+
+<section class="bg-page px-5 py-20 sm:px-8 sm:py-28">
+  <div class="mx-auto max-w-6xl">
+    <h2 class="max-w-[18ch] text-4xl sm:text-6xl">{title}</h2>
+    <p class="mt-5 max-w-[46ch] text-lg leading-relaxed sm:text-xl">{lead}</p>
+    <div class="mt-10 grid gap-6 lg:grid-cols-[1fr_1.25fr]">
+      <div class="card flex flex-col gap-4 p-6">
+        <label for="message" class="font-display text-xl font-extrabold">{mine}</label>
+        <textarea
+          id="message"
+          rows="4"
+          maxlength="600"
+          aria-label={label}
+          class="w-full flex-1 resize-none rounded-candy bg-raised p-4 text-lg leading-snug"
+          >{example}</textarea
+        >
+      </div>
+      <div class="flex flex-col gap-4 rounded-card bg-ink p-6 text-white">
+        <p class="flex flex-wrap items-baseline justify-between gap-2">
+          <span class="font-display text-xl font-extrabold">{theirs}</span>
+          <span class="text-sm text-white/75">{size}</span>
+        </p>
+        <output
+          for="message"
+          id="envelope"
+          class="block h-44 overflow-hidden font-mono text-sm leading-relaxed break-all text-dew mask-b-from-60%"
+        ></output>
+      </div>
+    </div>
+    <p class="mt-5 max-w-[60ch] text-muted">{note}</p>
+  </div>
+</section>
+
+<script>
+  import '../scripts/envelope-demo.ts';
+</script>

@@ -1,0 +1,8 @@
+{
+  "name": "@ersa/calls",
+  "private": true,
+  "description": "Hands out short-lived passwords for the call relay",
+  "scripts": {
+    "dev": "node ../../infra/local/run-service.ts calls"
+  }
+}

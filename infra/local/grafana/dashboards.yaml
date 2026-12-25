@@ -1,0 +1,5 @@
+apiVersion: 1
+providers:
+  - name: ersa
+    folder: Ersa
+    options: { path: /dashboards }

@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+import lost from '@ersa/design/images/lost.webp';
+import { portuguese } from '../language/portuguese.ts';
+import Page from '../layouts/page.astro';
+
+const words = portuguese.lost;
+---
+
+<Page words={portuguese}>
+  <main class="flex min-h-dvh flex-col items-center justify-center gap-5 bg-page px-5 text-center">
+    <Image src={lost} alt="" height={560} class="h-72 w-auto" />
+    <h1 class="text-5xl">{words.title}</h1>
+    <p class="text-xl">{words.text}</p>
+    <a href="/" class="candy mt-2">{words.home}</a>
+  </main>
+</Page>

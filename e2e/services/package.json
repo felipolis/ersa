@@ -1,0 +1,8 @@
+{
+  "name": "@ersa/service-tests",
+  "private": true,
+  "description": "Whole conversations between simulated devices, over the real services",
+  "scripts": {
+    "test:integration": "cargo test -p service-tests"
+  }
+}

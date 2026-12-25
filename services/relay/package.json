@@ -1,0 +1,8 @@
+{
+  "name": "@ersa/relay",
+  "private": true,
+  "description": "Carries sealed envelopes between two devices",
+  "scripts": {
+    "dev": "node ../../infra/local/run-service.ts relay"
+  }
+}

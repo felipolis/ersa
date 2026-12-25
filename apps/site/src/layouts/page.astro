@@ -1,0 +1,34 @@
+---
+import '../styles.css';
+import type { Language } from '../language/portuguese.ts';
+
+interface Props {
+  words: Language;
+}
+
+const { words } = Astro.props;
+const address = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang={words.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{words.title}</title>
+    <meta name="description" content={words.description} />
+    <meta name="theme-color" content="#d8f1ff" />
+    <meta property="og:title" content={words.title} />
+    <meta property="og:description" content={words.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={new URL('/share.png', Astro.site)} />
+    <link rel="canonical" href={address} />
+    <link rel="alternate" hreflang="pt-BR" href={new URL('/', Astro.site)} />
+    <link rel="alternate" hreflang="en" href={new URL('/en/', Astro.site)} />
+    <link rel="icon" href="/icon-192.png" type="image/png" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

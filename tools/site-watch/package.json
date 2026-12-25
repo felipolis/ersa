@@ -1,0 +1,20 @@
+{
+  "name": "@ersa/site-watch",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Notices when a site delivers anything but the files that were published",
+  "type": "module",
+  "scripts": {
+    "fingerprint": "node src/fingerprint.ts",
+    "watch": "node src/watch.ts",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@ersa/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,7 @@
+# Read by `cargo audit`. Every line here says why the flaw does not reach us.
+[advisories]
+ignore = [
+  # Wrong results only in the AVX-512 code of x86-64 with a nightly compiler. This version comes
+  # from `pake-cpace`, which only runs inside the vault, compiled to WebAssembly.
+  "RUSTSEC-2026-0620",
+]

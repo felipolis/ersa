@@ -1,0 +1,12 @@
+node_modules/
+target/
+crates/vault/pkg/
+dist/
+.astro/
+.turbo/
+.vite/
+*.tsbuildinfo
+infra/local/.env
+infra/local/generated/
+test-results/
+playwright-report/

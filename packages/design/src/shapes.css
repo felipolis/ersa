@@ -1,0 +1,82 @@
+/* A button like a sweet: solid, with a darker bottom that disappears when pressed. */
+@utility candy {
+  --face: var(--color-sun);
+  --edge: var(--color-sun-edge);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-candy);
+  background: var(--face);
+  box-shadow: 0 4px 0 var(--edge);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  transition:
+    transform 0.09s ease-out,
+    box-shadow 0.09s ease-out,
+    filter 0.15s ease-out;
+
+  &:disabled {
+    filter: grayscale(0.7);
+    opacity: 0.6;
+  }
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+
+  &:active:not(:disabled) {
+    box-shadow: 0 0 0 var(--edge);
+    transform: translateY(4px);
+  }
+}
+
+@utility candy-dew {
+  --face: var(--color-dew);
+  --edge: var(--color-dew-edge);
+}
+
+@utility candy-coral {
+  --face: var(--color-coral);
+  --edge: var(--color-coral-edge);
+}
+
+@utility candy-leaf {
+  --face: var(--color-leaf);
+  --edge: var(--color-leaf-edge);
+}
+
+@utility candy-plain {
+  --face: var(--surface);
+  --edge: var(--line);
+  color: var(--text);
+}
+
+/* The same over a card, where white over white would disappear. */
+@utility candy-quiet {
+  --face: var(--raised);
+  --edge: var(--line);
+  color: var(--text);
+}
+
+/* Round and smaller, for a single icon. */
+@utility candy-icon {
+  min-height: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  padding: 0;
+  border-radius: 50%;
+}
+
+@utility card {
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--color-ink) 9%, transparent);
+}

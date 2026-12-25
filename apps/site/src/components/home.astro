@@ -1,0 +1,29 @@
+---
+import type { Language } from '../language/portuguese.ts';
+import Page from '../layouts/page.astro';
+import EnvelopeDemo from './envelope-demo.astro';
+import Goodbye from './goodbye.astro';
+import Hero from './hero.astro';
+import Limits from './limits.astro';
+import Protection from './protection.astro';
+import Questions from './questions.astro';
+import Steps from './steps.astro';
+
+interface Props {
+  words: Language;
+}
+
+const { words } = Astro.props;
+---
+
+<Page words={words}>
+  <Hero words={words} />
+  <main>
+    <Steps words={words.steps} />
+    <EnvelopeDemo words={words.envelope} />
+    <Protection words={words.protection} />
+    <Limits words={words.limits} />
+    <Questions words={words.questions} />
+  </main>
+  <Goodbye words={words} />
+</Page>

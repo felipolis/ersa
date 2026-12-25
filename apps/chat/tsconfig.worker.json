@@ -1,0 +1,10 @@
+{
+  "extends": "@ersa/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["es2024", "webworker", "webworker.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": ["vite/client"]
+  },
+  "include": ["src/**/worker/*.ts"]
+}

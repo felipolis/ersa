@@ -1,0 +1,31 @@
+syntax = "proto3";
+package ersa.passes;
+
+enum Seat {
+  SEAT_UNSPECIFIED = 0;
+  SEAT_HOST = 1;
+  SEAT_GUEST = 2;
+}
+
+// The service that may accept a pass.
+enum Audience {
+  AUDIENCE_UNSPECIFIED = 0;
+  AUDIENCE_RELAY = 1;
+  AUDIENCE_CALLS = 2;
+}
+
+// Proves for one minute that its bearer holds a seat. Works once.
+message Pass {
+  bytes id = 1;
+  bytes room_id = 2;
+  Seat seat = 3;
+  Audience audience = 4;
+  uint64 expires_at_ms = 5;
+}
+
+message SignedPass {
+  // An encoded Pass, exactly as it was signed.
+  bytes pass = 1;
+  bytes signature = 2;
+  uint32 key_version = 3;
+}

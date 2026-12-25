@@ -1,0 +1,22 @@
+{
+  "name": "@ersa/vault",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The only place in Ersa that holds a key",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./pkg/ersa_vault.d.ts",
+      "default": "./pkg/ersa_vault.js"
+    },
+    "./wasm": "./pkg/ersa_vault_bg.wasm"
+  },
+  "scripts": {
+    "build": "pnpm compile && pnpm shrink",
+    "compile": "cargo run --quiet --package build-vault",
+    "shrink": "wasm-opt pkg/ersa_vault_bg.wasm -Os --enable-bulk-memory --enable-multivalue --enable-mutable-globals --enable-nontrapping-float-to-int --enable-reference-types --enable-sign-ext -o pkg/ersa_vault_bg.wasm"
+  },
+  "devDependencies": {
+    "binaryen": "^134.0.0"
+  }
+}

@@ -1,0 +1,111 @@
+syntax = "proto3";
+package ersa.relay;
+
+import "passes.proto";
+import "rooms.proto";
+
+message ClientFrame {
+  oneof kind {
+    Hello hello = 1;
+    Envelope envelope = 2;
+    Received received = 3;
+    Piece piece = 4;
+    PieceReceived piece_received = 5;
+    Ping ping = 6;
+  }
+}
+
+message ServerFrame {
+  oneof kind {
+    Ready ready = 1;
+    Envelope envelope = 2;
+    Stored stored = 3;
+    Piece piece = 4;
+    PieceReceived piece_received = 5;
+    Presence presence = 6;
+    Closed closed = 7;
+    Refused refused = 8;
+    Pong pong = 9;
+  }
+}
+
+// A browser cannot tell that its network disappeared, so the device asks if the relay is there.
+message Ping {}
+
+message Pong {}
+
+message Hello {
+  bytes pass = 1;
+}
+
+message Ready {
+  ersa.passes.Seat seat = 1;
+  uint64 now_ms = 2;
+  Presence other = 3;
+}
+
+// Sealed bytes on their way to the other person.
+message Envelope {
+  // Grows by one in each direction, so a repeated envelope is noticed.
+  uint64 number = 1;
+  bytes sealed = 2;
+}
+
+message Stored {
+  uint64 number = 1;
+}
+
+// Everything up to this number arrived and may be forgotten.
+message Received {
+  uint64 up_to = 1;
+}
+
+// Part of a file. Goes through, is never stored.
+message Piece {
+  bytes transfer = 1;
+  uint32 index = 2;
+  bytes sealed = 3;
+}
+
+message PieceReceived {
+  bytes transfer = 1;
+  uint32 index = 2;
+}
+
+message Presence {
+  // Whether somebody ever took the other seat.
+  bool joined = 1;
+  bool present = 2;
+  uint64 expires_at_ms = 3;
+}
+
+message Closed {
+  ersa.rooms.CloseReason reason = 1;
+}
+
+message Refused {
+  enum Reason {
+    REASON_UNSPECIFIED = 0;
+    // The pass is old, used or false.
+    REASON_PASS = 1;
+    REASON_MALFORMED = 2;
+    // The same seat connected again somewhere else.
+    REASON_REPLACED = 3;
+    // Too many envelopes are waiting for the other person.
+    REASON_FULL = 4;
+  }
+  Reason reason = 1;
+  // The envelope that did not fit, when the reason is REASON_FULL.
+  uint64 number = 2;
+}
+
+// What the copies of the relay tell each other through Redis.
+message Notice {
+  oneof kind {
+    // An encoded ServerFrame, ready to go to the person.
+    bytes frame = 1;
+    // The connection that now holds the seat.
+    bytes replaced_by = 2;
+    ersa.rooms.CloseReason closed = 3;
+  }
+}

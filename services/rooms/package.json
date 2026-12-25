@@ -1,0 +1,8 @@
+{
+  "name": "@ersa/rooms",
+  "private": true,
+  "description": "Opens, joins and closes rooms, and hands out the passes",
+  "scripts": {
+    "dev": "node ../../infra/local/run-service.ts rooms"
+  }
+}

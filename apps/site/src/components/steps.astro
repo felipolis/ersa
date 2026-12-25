@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import goodbye from '@ersa/design/images/goodbye.webp';
+import parcel from '@ersa/design/images/parcel.webp';
+import whisper from '@ersa/design/images/whisper.webp';
+import type { Language } from '../language/portuguese.ts';
+
+interface Props {
+  words: Language['steps'];
+}
+
+const { title, items } = Astro.props.words;
+const steps = [
+  { ...items.link, image: parcel, colour: 'bg-mint' },
+  { ...items.code, image: whisper, colour: 'bg-lemon' },
+  { ...items.dew, image: goodbye, colour: 'bg-sky' },
+];
+---
+
+<section id="steps" class="scroll-mt-6 bg-surface px-5 py-20 sm:px-8 sm:py-28">
+  <div class="mx-auto max-w-6xl">
+    <h2 class="text-4xl sm:text-6xl">{title}</h2>
+    <ol class="mt-16 grid gap-x-6 gap-y-16 lg:grid-cols-3">
+      {
+        steps.map(({ title, text, image, colour }) => (
+          <li class={`flex flex-col rounded-card px-6 pb-8 ${colour}`}>
+            <Image src={image} alt="" height={440} class="-mt-10 h-56 w-full object-contain" />
+            <h3 class="mt-5 text-2xl sm:text-3xl">{title}</h3>
+            <p class="mt-2 text-lg leading-snug">{text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

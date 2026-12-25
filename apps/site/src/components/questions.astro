@@ -1,0 +1,34 @@
+---
+import { ChevronDown } from '@lucide/astro';
+import type { Language } from '../language/portuguese.ts';
+
+interface Props {
+  words: Language['questions'];
+}
+
+const { title, items } = Astro.props.words;
+---
+
+<section class="bg-page px-5 py-20 sm:px-8 sm:py-28">
+  <div class="mx-auto max-w-3xl">
+    <h2 class="text-4xl sm:text-6xl">{title}</h2>
+    <div class="mt-10 flex flex-col gap-4">
+      {
+        items.map(({ question, answer }) => (
+          <details class="card group" name="questions">
+            <summary class="flex list-none items-center justify-between gap-4 rounded-card px-6 py-5 font-display text-xl font-extrabold [&::-webkit-details-marker]:hidden">
+              {question}
+              <ChevronDown
+                size={24}
+                stroke-width={2.75}
+                aria-hidden="true"
+                class="flex-none transition-transform group-open:rotate-180"
+              />
+            </summary>
+            <p class="px-6 pb-6 text-lg leading-relaxed text-muted">{answer}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

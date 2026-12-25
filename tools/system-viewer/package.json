@@ -1,0 +1,32 @@
+{
+  "name": "@ersa/system-viewer",
+  "private": true,
+  "description": "Animated view of the whole Ersa architecture: every flow, from the browser to the encrypted relay",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "check": "tsc -p web && node scripts/check-flows.ts",
+    "dev": "vite",
+    "start": "vite build && vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "lucide-react": "catalog:",
+    "pixi.js": "^8.23.0",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

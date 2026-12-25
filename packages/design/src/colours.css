@@ -1,0 +1,62 @@
+/* The drop, its boots and the ink of its outline give the whole palette. The bright colours are
+   the same by day and by night, always with ink on top; only the scenery changes. */
+@theme {
+  --color-ink: #0c1a33;
+  --color-dew: #14a8ff;
+  --color-dew-edge: #0b7cc6;
+  --color-sun: #ffd60a;
+  --color-sun-edge: #dea400;
+  --color-coral: #ff7d6b;
+  --color-coral-edge: #dc4f3c;
+  --color-leaf: #46cf7c;
+  --color-leaf-edge: #23a157;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-alert: var(--alert);
+  --color-sky: var(--sky);
+  --color-peach: var(--peach);
+  --color-lemon: var(--lemon);
+  --color-mint: var(--mint);
+  --color-lilac: var(--lilac);
+}
+
+:root {
+  color-scheme: light;
+  --page: #d8f1ff;
+  --surface: #ffffff;
+  --raised: #eef8ff;
+  --line: #cfe3f1;
+  --text: #0c1a33;
+  --muted: #4d607e;
+  --alert: #b3301e;
+  --focus: #0a6fb0;
+  --sky: #c3e9ff;
+  --peach: #ffe1d2;
+  --lemon: #fff3b8;
+  --mint: #cff5dd;
+  --lilac: #e5dfff;
+}
+
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --page: #0b1730;
+  --surface: #162848;
+  --raised: #1f365e;
+  --line: #2d4770;
+  --text: #eff7ff;
+  --muted: #abbfdc;
+  --alert: #ffa396;
+  --focus: #ffd60a;
+  --sky: #17406a;
+  --peach: #57302f;
+  --lemon: #4a4120;
+  --mint: #1b4a3a;
+  --lilac: #353064;
+}

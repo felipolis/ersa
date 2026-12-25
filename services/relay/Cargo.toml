@@ -1,0 +1,25 @@
+[package]
+name = "relay"
+description = "Carries sealed envelopes between the two devices of a room"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ersa-protocol.workspace = true
+ersa-service-kit.workspace = true
+
+axum.workspace = true
+bytes.workspace = true
+opentelemetry = "0.33.1"
+rand.workspace = true
+redis.workspace = true
+thiserror = "2"
+tokio.workspace = true
+tokio-util = { version = "0.7.20", features = ["rt"] }
+tracing.workspace = true

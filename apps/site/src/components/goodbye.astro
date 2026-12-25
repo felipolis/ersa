@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import asleep from '@ersa/design/images/asleep.webp';
+import night from '@ersa/design/images/night.webp';
+import { chatAddress } from '../chat-address.ts';
+import type { Language } from '../language/portuguese.ts';
+
+interface Props {
+  words: Language;
+}
+
+const { goodbye, start, other } = Astro.props.words;
+---
+
+<footer data-theme="night" class="relative isolate overflow-hidden bg-ink text-white">
+  <Image
+    src={night}
+    alt=""
+    widths={[1100, 2200]}
+    sizes="100vw"
+    class="absolute inset-x-0 bottom-0 -z-10 h-[30rem] w-full object-cover object-bottom mask-t-from-50% mask-t-to-100% lg:h-[36rem]"
+  />
+  <div
+    class="mx-auto flex max-w-6xl flex-col items-center px-5 pt-24 pb-10 text-center sm:px-8 sm:pt-32"
+  >
+    <h2 class="text-5xl sm:text-7xl">{goodbye.title}</h2>
+    <p class="mt-5 max-w-[34ch] text-xl leading-relaxed text-balance">{goodbye.text}</p>
+    <a href={chatAddress} class="candy mt-8 px-8 text-xl">{start}</a>
+    <Image src={asleep} alt="" height={640} class="mt-12 h-72 w-auto" />
+    <p class="mt-10 flex gap-6 rounded-full bg-ink/80 px-6 py-3">
+      <span class="font-display font-black">ersa</span>
+      <a href={other.href} class="underline underline-offset-4">{other.label}</a>
+    </p>
+  </div>
+</footer>

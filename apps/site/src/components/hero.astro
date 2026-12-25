@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import dawn from '@ersa/design/images/dawn.webp';
+import pair from '@ersa/design/images/pair.webp';
+import { chatAddress } from '../chat-address.ts';
+import type { Language } from '../language/portuguese.ts';
+
+interface Props {
+  words: Language;
+}
+
+const { hero, start, other } = Astro.props.words;
+---
+
+<header class="relative isolate overflow-hidden bg-page">
+  <Image
+    src={dawn}
+    alt=""
+    widths={[1100, 2200]}
+    sizes="100vw"
+    loading="eager"
+    class="absolute inset-x-0 bottom-0 -z-10 h-[34rem] w-full object-cover object-bottom mask-t-from-60% mask-t-to-100% lg:h-[44rem]"
+  />
+  <nav class="mx-auto flex max-w-6xl items-center justify-between px-5 pt-5 sm:px-8">
+    <span class="font-display text-3xl font-black tracking-tight">ersa</span>
+    <a href={other.href} class="candy candy-plain min-h-11 px-4 py-2 text-base">{other.label}</a>
+  </nav>
+  <div
+    class="mx-auto flex max-w-6xl flex-col items-center px-5 pt-12 pb-20 text-center sm:px-8 lg:pt-14"
+  >
+    <h1 class="max-w-[15ch] text-5xl sm:text-7xl lg:text-8xl">{hero.title}</h1>
+    <p class="mt-6 max-w-[38ch] text-xl leading-relaxed text-pretty">{hero.lead}</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-4">
+      <a href={chatAddress} class="candy px-8 text-xl">{start}</a>
+      <a href="#steps" class="candy candy-plain">{hero.more}</a>
+    </div>
+    <Image
+      src={pair}
+      alt=""
+      widths={[400, 760]}
+      sizes="(min-width: 64rem) 30rem, 80vw"
+      loading="eager"
+      class="mt-10 h-auto w-[min(30rem,86vw)] animate-float"
+    />
+  </div>
+</header>

@@ -1,0 +1,57 @@
+{
+	admin off
+	auto_https off
+}
+
+(common) {
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Cross-Origin-Opener-Policy same-origin
+	}
+	encode zstd gzip
+}
+
+:4830 {
+	import common
+	root * /srv/chat
+	header {
+		# Only code from this very address runs, and it can only talk to this address.
+		Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types ersa"
+		Cross-Origin-Resource-Policy same-origin
+		Cross-Origin-Embedder-Policy require-corp
+		Permissions-Policy "camera=(self), microphone=(self), display-capture=(), geolocation=(), payment=(), usb=()"
+	}
+	# A file with a fingerprint in its name never changes; one that does not exist is an error, and
+	# never the page in its place.
+	handle /assets/* {
+		file_server
+		@found file
+		header @found Cache-Control "public, max-age=31536000, immutable"
+	}
+	handle {
+		header Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+:4831 {
+	import common
+	root * /srv/site
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+	}
+	@named {
+		path /_astro/*
+		file
+	}
+	header @named Cache-Control "public, max-age=31536000, immutable"
+	file_server
+	handle_errors {
+		import common
+		rewrite * /404.html
+		file_server
+	}
+}

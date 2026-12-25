@@ -1,0 +1,8 @@
+# While developing, the services and the page run outside Docker, with the same names and ports.
+services:
+  gateway:
+    extra_hosts:
+      - rooms:host-gateway
+      - relay:host-gateway
+      - calls:host-gateway
+      - static:host-gateway

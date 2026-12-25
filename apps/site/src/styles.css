@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@ersa/design/theme.css";
+
+html {
+  scroll-behavior: smooth;
+}

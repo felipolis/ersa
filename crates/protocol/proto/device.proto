@@ -1,0 +1,125 @@
+syntax = "proto3";
+package ersa.device;
+
+import "passes.proto";
+import "conversation.proto";
+
+// What stays readable on the device: enough to ask the server for its half of the key.
+message Locator {
+  bytes room_id = 1;
+  bytes seat_key = 2;
+  bytes device_share = 3;
+}
+
+// The whole vault, sealed after every step.
+message State {
+  ersa.passes.Seat seat = 1;
+  bytes invite_secret = 2;
+  bytes seat_key = 3;
+  Stage stage = 4;
+  uint64 expires_at_ms = 5;
+
+  bool needs_code = 6;
+  string code = 7;
+  uint32 tries_left = 8;
+  // What the two sides got from the spoken code, once it was checked.
+  bytes code_key = 9;
+
+  Transport transport = 10;
+  Group group = 11;
+  uint64 contents_sent = 12;
+  uint64 contents_received = 13;
+  // A message vanished on the way: somebody is interfering.
+  bool gap = 14;
+  Words words = 15;
+  repeated Transfer transfers = 16;
+
+  bool other_joined = 17;
+  uint64 last_message = 18;
+  uint64 last_position = 19;
+  // Last message of the other person that this one saw.
+  uint64 seen_theirs = 20;
+  uint64 delivered_mine = 21;
+  uint64 seen_mine = 22;
+  // Last envelope of each message of the person, to know when it arrived.
+  repeated Mark marks = 23;
+}
+
+enum Stage {
+  STAGE_UNSPECIFIED = 0;
+  // Waiting for the other vault to finish the introduction.
+  STAGE_MEETING = 1;
+  STAGE_OPEN = 2;
+}
+
+message Transport {
+  uint64 last_sent = 1;
+  uint64 last_received = 2;
+  uint64 acknowledged = 3;
+  bytes partial = 4;
+}
+
+message Mark {
+  uint64 envelope = 1;
+  uint64 message = 2;
+}
+
+message Group {
+  bytes id = 1;
+  repeated Entry entries = 2;
+  bytes signature_key = 3;
+  uint32 messages_in_epoch = 4;
+  uint64 epoch_started_ms = 5;
+}
+
+message Entry {
+  bytes key = 1;
+  bytes value = 2;
+}
+
+message Words {
+  bytes authenticator = 1;
+  // This side's number and what is known of the other's.
+  bytes mine = 2;
+  bytes their_promise = 3;
+  bytes theirs = 4;
+  bool confirmed = 5;
+}
+
+message Transfer {
+  ersa.conversation.FileOffer offer = 1;
+  bool mine = 2;
+  TransferStage stage = 3;
+  // Pieces that are safely on the receiving side.
+  uint32 done = 4;
+}
+
+enum TransferStage {
+  TRANSFER_STAGE_UNSPECIFIED = 0;
+  TRANSFER_STAGE_OFFERED = 1;
+  TRANSFER_STAGE_MOVING = 2;
+  TRANSFER_STAGE_DONE = 3;
+  TRANSFER_STAGE_CANCELLED = 4;
+}
+
+// A message as the person sees it, sealed on its own.
+message StoredMessage {
+  bool mine = 1;
+  uint64 id = 2;
+  uint64 sent_at_ms = 3;
+  // Order in which this device saw it.
+  uint64 position = 4;
+  oneof body {
+    string text = 5;
+    ersa.conversation.FileOffer file = 6;
+    CallRecord call = 7;
+  }
+  string my_reaction = 8;
+  string their_reaction = 9;
+}
+
+message CallRecord {
+  bool video = 1;
+  uint64 lasted_ms = 2;
+  ersa.conversation.CallHangup.Reason outcome = 3;
+}

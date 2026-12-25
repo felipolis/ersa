@@ -1,0 +1,15 @@
+{
+  "name": "@ersa/design",
+  "private": true,
+  "license": "MIT",
+  "description": "How Ersa looks: colours, type, buttons and the dew drop",
+  "type": "module",
+  "exports": {
+    "./theme.css": "./src/theme.css",
+    "./images/*": "./images/*"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/gabarito": "^5.3.1"
+  }
+}

@@ -1,0 +1,78 @@
+syntax = "proto3";
+package ersa.rooms;
+
+import "passes.proto";
+
+// A small amount of work a device does before it may open a room.
+message ChallengeReply {
+  bytes challenge = 1;
+  // Zero bits the answer has to start with.
+  uint32 difficulty = 2;
+}
+
+message CreateRequest {
+  bytes room_id = 1;
+  // SHA-256 of the proof that only the invite link gives.
+  bytes entry_hash = 2;
+  bytes seat_key_hash = 3;
+  // The half of the device's key that the server keeps.
+  bytes key_share = 4;
+  bytes challenge = 5;
+  uint64 answer = 6;
+}
+
+message JoinRequest {
+  bytes room_id = 1;
+  bytes entry_proof = 2;
+  bytes seat_key_hash = 3;
+  bytes key_share = 4;
+}
+
+message SeatRequest {
+  bytes room_id = 1;
+  bytes seat_key = 2;
+  ersa.passes.Audience audience = 3;
+}
+
+message SeatReply {
+  bytes pass = 1;
+  // Only when a person comes back.
+  bytes key_share = 2;
+  uint64 expires_at_ms = 3;
+  uint64 now_ms = 4;
+}
+
+message CloseRequest {
+  bytes room_id = 1;
+  bytes seat_key = 2;
+  CloseReason reason = 3;
+}
+
+enum CloseReason {
+  CLOSE_REASON_UNSPECIFIED = 0;
+  // One of the two ended the conversation.
+  CLOSE_REASON_ENDED = 1;
+  // The spoken code was wrong too many times.
+  CLOSE_REASON_BURNED = 2;
+  // One of the two stayed away for too long.
+  CLOSE_REASON_ABSENT = 3;
+  // The conversation reached its time limit.
+  CLOSE_REASON_EXPIRED = 4;
+  // The check words did not match.
+  CLOSE_REASON_MISMATCH = 5;
+}
+
+message Problem {
+  enum Code {
+    CODE_UNSPECIFIED = 0;
+    CODE_MALFORMED = 1;
+    // The room ended, or never existed.
+    CODE_GONE = 2;
+    // Somebody already used this invite.
+    CODE_TAKEN = 3;
+    CODE_REFUSED = 4;
+    CODE_TOO_MANY = 5;
+    CODE_UNAVAILABLE = 6;
+  }
+  Code code = 1;
+}

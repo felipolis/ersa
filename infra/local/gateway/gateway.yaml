@@ -1,0 +1,123 @@
+# The only door: TLS 1.3 with a post-quantum key exchange, and one address for the page, the
+# rooms, the relay and the calls.
+overload_manager:
+  resource_monitors:
+    - name: envoy.resource_monitors.global_downstream_max_connections
+      typed_config:
+        "@type": type.googleapis.com/envoy.extensions.resource_monitors.downstream_connections.v3.DownstreamConnectionsConfig
+        max_active_downstream_connections: 20000
+
+static_resources:
+  listeners:
+    - address: { socket_address: { address: 0.0.0.0, port_value: 8443 } }
+      per_connection_buffer_limit_bytes: 32768
+      filter_chains:
+        - transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              common_tls_context:
+                alpn_protocols: [h2, http/1.1]
+                tls_params:
+                  tls_minimum_protocol_version: TLSv1_3
+                  # Older browsers fall back to X25519: conversations are post-quantum either way.
+                  ecdh_curves: [X25519MLKEM768, X25519]
+                tls_certificates:
+                  - certificate_chain: { filename: /certificates/ersa.pem }
+                    private_key: { filename: /certificates/ersa-key.pem }
+          filters:
+            - &door
+              name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: gateway
+                use_remote_address: true
+                # Nobody behind this door learns the address of a visitor, except `rooms` below.
+                skip_xff_append: true
+                normalize_path: true
+                merge_slashes: true
+                path_with_escaped_slashes_action: UNESCAPE_AND_REDIRECT
+                # Whoever opens connections and says nothing does not hold them for long.
+                request_headers_timeout: 10s
+                server_header_transformation: PASS_THROUGH
+                upgrade_configs: [{ upgrade_type: websocket }]
+                common_http_protocol_options:
+                  headers_with_underscores_action: REJECT_REQUEST
+                  idle_timeout: 300s
+                http2_protocol_options:
+                  max_concurrent_streams: 100
+                  initial_stream_window_size: 65536
+                  initial_connection_window_size: 1048576
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+                      suppress_envoy_headers: true
+                route_config:
+                  request_headers_to_remove: [x-forwarded-for, x-real-ip, forwarded]
+                  virtual_hosts:
+                    - name: ersa
+                      domains: ["*"]
+                      routes:
+                        - match: { path_separated_prefix: /api/rooms }
+                          route: { cluster: rooms, timeout: 15s }
+                          # To count how much one address asks for. Written here, whatever came
+                          # from outside with the same name.
+                          request_headers_to_add:
+                            - header:
+                                key: x-client-address
+                                value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                        - match: { path_separated_prefix: /api/calls }
+                          route: { cluster: calls, timeout: 15s }
+                        - match: { path: /relay }
+                          # The relay itself ends whoever stops answering.
+                          route: { cluster: relay, timeout: 0s, idle_timeout: 0s }
+                        - match: { prefix: / }
+                          route: { cluster: static, timeout: 60s }
+    # The same door without TLS, which only `compose.everything.yaml` opens, and only to this machine.
+    - address: { socket_address: { address: 0.0.0.0, port_value: 8080 } }
+      per_connection_buffer_limit_bytes: 32768
+      filter_chains: [{ filters: [*door] }]
+  clusters:
+    - name: rooms
+      # Docker also gives an IPv6 address to the host, and nothing answers there.
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 2s
+      per_connection_buffer_limit_bytes: 32768
+      load_assignment:
+        cluster_name: rooms
+        endpoints:
+          - lb_endpoints:
+              - endpoint: { address: { socket_address: { address: rooms, port_value: 4832 } } }
+    - name: relay
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 2s
+      per_connection_buffer_limit_bytes: 32768
+      load_assignment:
+        cluster_name: relay
+        endpoints:
+          - lb_endpoints:
+              - endpoint: { address: { socket_address: { address: relay, port_value: 4833 } } }
+    - name: calls
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 2s
+      per_connection_buffer_limit_bytes: 32768
+      load_assignment:
+        cluster_name: calls
+        endpoints:
+          - lb_endpoints:
+              - endpoint: { address: { socket_address: { address: calls, port_value: 4834 } } }
+    - name: static
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 2s
+      per_connection_buffer_limit_bytes: 32768
+      load_assignment:
+        cluster_name: static
+        endpoints:
+          - lb_endpoints:
+              - endpoint: { address: { socket_address: { address: static, port_value: 4830 } } }

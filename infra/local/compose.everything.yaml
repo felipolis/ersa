@@ -1,0 +1,56 @@
+# The services and the pages inside Docker too, as they run in production.
+x-service: &service
+  image: ersa-service
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  gateway:
+    # Without TLS only for this machine, where a browser already trusts `localhost`.
+    ports: ["127.0.0.1:4830:8080"]
+
+  static:
+    image: caddy:2.11-alpine
+    volumes:
+      - ./static/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../../apps/chat/dist:/srv/chat:ro
+      - ../../apps/site/dist:/srv/site:ro
+    ports: ["127.0.0.1:4831:4831"]
+    restart: unless-stopped
+
+  rooms:
+    <<: *service
+    build: { context: ../.., dockerfile: infra/local/service.Dockerfile }
+    command: [/services/rooms]
+    environment:
+      BAO_ADDR: http://bao:8200
+      BAO_ROLE_ID: rooms
+      BAO_SECRET_ID: ${ROOMS_SECRET_ID}
+      REDIS_URL: redis://rooms:${ROOMS_REDIS_PASSWORD}@redis-primary:6379/?protocol=resp3
+      LIMIT_SCALE: ${LIMIT_SCALE}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://telemetry:4318
+
+  relay:
+    <<: *service
+    command: [/services/relay]
+    # Two copies, so what only works with one is noticed here and not in production.
+    deploy: { replicas: 2 }
+    environment:
+      BAO_ADDR: http://bao:8200
+      BAO_ROLE_ID: relay
+      BAO_SECRET_ID: ${RELAY_SECRET_ID}
+      REDIS_URL: redis://relay:${RELAY_REDIS_PASSWORD}@redis-primary:6379/?protocol=resp3
+      ORIGINS: ${ORIGINS}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://telemetry:4318
+
+  calls:
+    <<: *service
+    command: [/services/calls]
+    environment:
+      BAO_ADDR: http://bao:8200
+      BAO_ROLE_ID: calls
+      BAO_SECRET_ID: ${CALLS_SECRET_ID}
+      TURN_URLS: ${TURN_URLS}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://telemetry:4318

@@ -1,0 +1,124 @@
+# Everything Ersa needs, on one machine. Started by `up.ts`, which writes the secrets first.
+name: ersa
+
+x-redis: &redis
+  image: redis:8.12.2-alpine
+  # Conversations only ever live in memory: there is no disk to write to.
+  read_only: true
+  tmpfs: [/data, /tmp]
+  volumes:
+    - ./redis:/config:ro
+    - ./generated/redis:/secrets:ro
+  restart: unless-stopped
+
+x-redis-node: &redis-node
+  <<: *redis
+  entrypoint: [sh, /config/start-node.sh]
+  healthcheck:
+    test: [CMD, redis-cli, --user, health, --pass, health, --no-auth-warning, ping]
+    interval: 2s
+    retries: 30
+
+x-sentinel: &sentinel
+  <<: *redis
+  entrypoint: [sh, /config/start-sentinel.sh]
+  networks: [memory]
+  depends_on: [redis-1, redis-2, redis-3]
+  healthcheck:
+    test: [CMD, redis-cli, -p, "26379", ping]
+    interval: 2s
+    retries: 30
+
+networks:
+  default:
+  # Only `redis-primary` reaches the nodes from outside. Their addresses are fixed because a
+  # sentinel stops everything while it looks for a name, and the name of a dead node is slow to fail.
+  memory:
+    ipam: { config: [{ subnet: 10.48.37.0/28 }] }
+
+services:
+  redis-1:
+    <<: *redis-node
+    networks: { memory: { ipv4_address: 10.48.37.11 } }
+  redis-2:
+    <<: *redis-node
+    networks: { memory: { ipv4_address: 10.48.37.12 } }
+  redis-3:
+    <<: *redis-node
+    networks: { memory: { ipv4_address: 10.48.37.13 } }
+
+  # Three votes: two of them are enough to choose another primary.
+  sentinel-1: *sentinel
+  sentinel-2: *sentinel
+  sentinel-3: *sentinel
+
+  # One address that always leads to the current primary.
+  redis-primary:
+    image: envoyproxy/envoy:v1.40.2
+    command: [--config-path, /etc/envoy/primary.yaml, --log-level, warn]
+    volumes: ["./redis/primary.yaml:/etc/envoy/primary.yaml:ro"]
+    networks: [default, memory]
+    ports: ["127.0.0.1:4837:6379"]
+    depends_on: [redis-1, redis-2, redis-3]
+    healthcheck:
+      # Accepts connections only once it knows who the primary is.
+      test:
+        [
+          CMD,
+          bash,
+          -c,
+          "exec 3<>/dev/tcp/127.0.0.1/6379 && echo 'AUTH health health' >&3 && timeout 1 head -1 <&3 | grep -q OK",
+        ]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  bao:
+    image: openbao/openbao:2.7.4
+    environment:
+      BAO_DEV_ROOT_TOKEN_ID: ${BAO_ROOT_TOKEN}
+      BAO_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+    ports: ["127.0.0.1:4838:8200"]
+    healthcheck:
+      test: [CMD, bao, status, -address=http://127.0.0.1:8200]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  turn:
+    image: coturn/coturn:4.19.2-r0
+    command:
+      [
+        -c,
+        /config/turnserver.conf,
+        "--external-ip=${LAN_ADDRESS}",
+        "--allowed-peer-ip=$$(hostname -i)",
+        "--static-auth-secret=${TURN_SECRET}",
+      ]
+    volumes: ["./calls:/config:ro"]
+    ports:
+      - "3478:3478/tcp"
+      - "3478:3478/udp"
+      - "49160-49200:49160-49200/udp"
+    restart: unless-stopped
+
+  gateway:
+    image: envoyproxy/envoy:v1.40.2
+    command: [--config-path, /etc/envoy/gateway.yaml, --log-level, warn]
+    volumes:
+      - ./gateway/gateway.yaml:/etc/envoy/gateway.yaml:ro
+      - ./generated/certificates:/certificates:ro
+    ports: ["4843:8443"]
+    healthcheck:
+      test: [CMD, bash, -c, "exec 3<>/dev/tcp/127.0.0.1/8443"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  telemetry:
+    image: grafana/otel-lgtm:0.44.0
+    volumes:
+      - ./grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/ersa.yaml:ro
+      - ./grafana/ersa.json:/dashboards/ersa.json:ro
+    ports: ["127.0.0.1:4835:3000", "127.0.0.1:4836:4318"]
+    restart: unless-stopped

@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+**/.turbo
+target
+crates/vault/pkg
+docs
+infra/local/generated
+infra/local/.env

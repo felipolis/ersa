@@ -1,0 +1,24 @@
+[package]
+name = "calls"
+description = "Hands out short-lived passwords for the server that relays calls"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ersa-protocol.workspace = true
+ersa-service-kit.workspace = true
+
+axum.workspace = true
+base64ct = { version = "1.8.3", features = ["alloc"] }
+hmac = "0.13.0"
+opentelemetry = "0.33.1"
+rand.workspace = true
+sha1 = "0.11.0"
+tokio.workspace = true
+zeroize = "1.9.2"

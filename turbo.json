@@ -1,0 +1,42 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "pkg/**"]
+    },
+    "@ersa/vault#build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "../protocol/**",
+        "../../tools/build-vault/**",
+        "../../Cargo.lock",
+        "../../Cargo.toml",
+        "../../rust-toolchain.toml"
+      ],
+      "outputs": ["pkg/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"]
+    },
+    "test:integration": {
+      "cache": false
+    },
+    "test:e2e": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "test:extremes": {
+      "cache": false
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    }
+  }
+}
