@@ -99,7 +99,7 @@ services:
     ports:
       - "3478:3478/tcp"
       - "3478:3478/udp"
-      - "49160-49200:49160-49200/udp"
+      - "30160-30200:30160-30200/udp"
     restart: unless-stopped
 
   gateway:
