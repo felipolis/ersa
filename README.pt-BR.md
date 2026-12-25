@@ -9,6 +9,8 @@
 Você e mais uma pessoa. Sem conta, sem histórico, sem ninguém no meio.<br>
 Cifradas de ponta a ponta, com chaves que também resistem a computador quântico.
 
+[![licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-14a8ff)](LICENSE)
+
 [English](README.md) · **Português**
 
 [Como funciona](#como-funciona) · [O que ele faz](#o-que-ele-faz) · [Segurança](#a-regra-por-trás) · [Rodar](#rode-no-seu-computador) · [Comandos](#comandos) · [Por dentro](#como-é-feito)
@@ -25,8 +27,8 @@ delicada. O Ersa abre uma sala para dois, leva só envelopes fechados e não dei
 O nome vem da deusa grega do orvalho, que some antes do meio-dia.
 
 > [!WARNING]
-> O Ersa ainda não foi publicado, e ninguém de fora auditou o cofre. Até lá, não confie a ele algo
-> que possa te prejudicar.
+> O Ersa ainda não tem um endereço público: ele roda no seu computador. E ninguém de fora auditou o
+> cofre. Até lá, não confie a ele algo que possa te prejudicar.
 
 ## Como funciona
 
@@ -223,3 +225,7 @@ criar um convite a invadir o servidor.
 <p align="center">
   <img src="docs/images/viewer.webp" alt="O visualizador animado: os dois aparelhos nos lados e o servidor no meio" width="900">
 </p>
+
+## Licença
+
+[MIT](LICENSE): use, copie e mude à vontade, mantendo o aviso de autoria.

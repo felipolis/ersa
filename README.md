@@ -9,6 +9,8 @@
 You and one other person. No account, no history, nobody in the middle.<br>
 End-to-end encrypted, with keys that also resist quantum computers.
 
+[![license: MIT](https://img.shields.io/badge/license-MIT-14a8ff)](LICENSE)
+
 **English** · [Português](README.pt-BR.md)
 
 [How it works](#how-it-works) · [What it does](#what-it-does) · [Security](#the-rule-behind-it) · [Run it](#run-it-on-your-computer) · [Commands](#commands) · [Inside](#how-it-is-built)
@@ -25,8 +27,8 @@ room for two, carries only sealed envelopes, and leaves nothing behind.
 It is named after the Greek goddess of dew, which is gone before noon.
 
 > [!WARNING]
-> Ersa is not published yet, and nobody outside the project has audited the vault. Until that
-> happens, do not trust it with something that could hurt you.
+> Ersa has no public address yet: it runs on your computer. And nobody outside the project has
+> audited the vault. Until that happens, do not trust it with something that could hurt you.
 
 ## How it works
 
@@ -223,3 +225,7 @@ invite to breaking into the server (in Portuguese).
 <p align="center">
   <img src="docs/images/viewer.webp" alt="The animated viewer: the two devices at the sides and the server in the middle" width="900">
 </p>
+
+## License
+
+[MIT](LICENSE): use, copy and change it freely, keeping the copyright notice.
