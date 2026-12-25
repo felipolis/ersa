@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { TopBar } from './top-bar.tsx';
 
-/** The scenery of every screen that is not the conversation: hills at dawn, or under the moon. */
+/** The scenery of every screen that is not the conversation: big leaves, by day or by night. */
 export function Stage({ children }: { children: ReactNode }) {
   return (
     <div className="scenery relative isolate flex min-h-dvh flex-col overflow-hidden">

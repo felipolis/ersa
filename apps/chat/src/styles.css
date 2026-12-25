@@ -29,14 +29,14 @@
   }
 }
 
+/* The leaves have a clean edge and the page behind them is one flat colour. On a narrow screen the
+   strip keeps its size and shows the leaves of one side. */
 .scenery::before {
   position: absolute;
-  inset: auto 0 0;
+  inset: 0;
   z-index: -1;
-  height: min(75dvh, 56vw + 12rem);
-  background: var(--scenery) bottom / cover;
+  background: var(--scenery) left bottom / max(100%, 56rem) auto no-repeat;
   content: "";
-  mask-image: linear-gradient(transparent, #000 40%);
 }
 
 :root {

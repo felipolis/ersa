@@ -19,14 +19,14 @@ const { hero, start, other } = Astro.props.words;
     widths={[1100, 2200]}
     sizes="100vw"
     loading="eager"
-    class="absolute inset-x-0 bottom-0 -z-10 h-[34rem] w-full object-cover object-bottom mask-t-from-60% mask-t-to-100% lg:h-[44rem]"
+    class="absolute bottom-0 left-0 -z-10 h-auto w-full min-w-[56rem] max-w-none"
   />
   <nav class="mx-auto flex max-w-6xl items-center justify-between px-5 pt-5 sm:px-8">
     <span class="font-display text-3xl font-black tracking-tight">ersa</span>
     <a href={other.href} class="candy candy-plain min-h-11 px-4 py-2 text-base">{other.label}</a>
   </nav>
   <div
-    class="mx-auto flex max-w-6xl flex-col items-center px-5 pt-12 pb-20 text-center sm:px-8 lg:pt-14"
+    class="mx-auto flex max-w-6xl flex-col items-center px-5 pt-12 pb-[max(7.5rem,12vw)] text-center sm:px-8 lg:pt-14"
   >
     <h1 class="max-w-[15ch] text-5xl sm:text-7xl lg:text-8xl">{hero.title}</h1>
     <p class="mt-6 max-w-[38ch] text-xl leading-relaxed text-pretty">{hero.lead}</p>
