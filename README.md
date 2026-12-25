@@ -11,6 +11,8 @@ End-to-end encrypted, with keys that also resist quantum computers.
 
 **English** · [Português](README.pt-BR.md)
 
+[How it works](#how-it-works) · [What it does](#what-it-does) · [Security](#the-rule-behind-it) · [Run it](#run-it-on-your-computer) · [Commands](#commands) · [Inside](#how-it-is-built)
+
 <img src="docs/images/en/home.webp" alt="The home page: two drops of dew talking, and a button to start a conversation" width="900">
 
 </div>
@@ -26,6 +28,28 @@ It is named after the Greek goddess of dew, which is gone before noon.
 > Ersa is not published yet, and nobody outside the project has audited the vault. Until that
 > happens, do not trust it with something that could hurt you.
 
+## How it works
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <img src="packages/design/images/parcel.webp" alt="" width="123"><br>
+      <b>1. You send a link</b><br>
+      Through any app. It is for one person only, and works only once.
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="packages/design/images/whisper.webp" alt="" width="180"><br>
+      <b>2. You say a code out loud</b><br>
+      It is 6 digits, on a call or face to face. Whoever stole the link stops here.
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="packages/design/images/goodbye.webp" alt="" width="145"><br>
+      <b>3. You talk, then it evaporates</b><br>
+      In 24 hours everything is gone from both devices. Or right away, if either of you wants.
+    </td>
+  </tr>
+</table>
+
 ## What it does
 
 |                               |                                                                                                                                  |
@@ -33,7 +57,7 @@ It is named after the Greek goddess of dew, which is gone before noon.
 | 💧 **Two people, no account** | Send a link and say a 6-digit code on a call. The link works once, and three wrong codes destroy it.                             |
 | 🔒 **Only two devices read**  | Keys are made on each device and never leave it. The server passes on envelopes that are all the same size.                      |
 | ⚛️ **Post-quantum**           | X25519 and ML-KEM-768 together, over MLS. Somebody who records everything today cannot open it with a quantum computer tomorrow. |
-| 📷 **Photos and files**       | Up to 100 MB, straight from one device to the other. The place where a photo was taken is removed before it leaves.              |
+| 📷 **Photos and files**       | Up to 100 MB, encrypted piece by piece and never stopping on a disk. The place of a photo is removed before it leaves.           |
 | 📞 **Voice and video**        | Encrypted a second time on top of WebRTC, and always relayed: neither side sees the address of the other.                        |
 | 🌫️ **It evaporates**          | One button erases both sides at once. Otherwise it ends by itself in 24 hours, or after an hour without one of you.              |
 | 🌍 **English and Portuguese** | It follows your browser, and so do the day and night themes.                                                                     |
@@ -69,9 +93,11 @@ The whole reasoning, with sources, is in
 ## Run it on your computer
 
 You need [Node 26](https://nodejs.org), [pnpm](https://pnpm.io),
-[Rust](https://rustup.rs) and [Docker](https://www.docker.com).
+[Rust](https://rustup.rs) and [Docker](https://www.docker.com) (running).
 
 ```sh
+git clone https://github.com/felipolis/ersa.git
+cd ersa
 pnpm install
 pnpm stack:up
 ```
@@ -89,9 +115,80 @@ The first time takes a while: it compiles the vault and the three services. Then
 To use a phone on the same network, open the address that `pnpm stack:up` prints. The certificate
 only exists on your computer, so the phone will complain about it.
 
-`pnpm infra:down` turns everything off.
+To turn everything off:
+
+```sh
+pnpm infra:down
+```
+
+## Commands
+
+| Command                 | What it does                                               | Needs running       |
+| ----------------------- | ---------------------------------------------------------- | ------------------- |
+| `pnpm stack:up`         | Everything in Docker, already built                        | Docker              |
+| `pnpm dev`              | Everything, reloading as you edit                          | Docker              |
+| `pnpm infra:down`       | Turns everything off                                       |                     |
+| `pnpm viewer`           | Shows the animated architecture on http://localhost:4820   |                     |
+| `pnpm check`            | Style, types and quick tests, in Rust and TypeScript       |                     |
+| `pnpm test:integration` | The real services, including attacks against them          | `dev` or `stack:up` |
+| `pnpm test:e2e`         | Whole conversations, in Chromium and Firefox               | `dev` or `stack:up` |
+| `pnpm test:extremes`    | Kills servers in the middle of a conversation; 100 MB file | `stack:up`          |
+| `pnpm format`           | Tidies the style of the code                               |                     |
 
 ## How it is built
+
+The keys stay at the ends. In the middle, three small services in Rust, each with a single job:
+
+```mermaid
+flowchart TB
+  accTitle: The architecture of Ersa
+  accDescr: The two devices hold the keys. The server between them only carries what it cannot read.
+
+  subgraph you["<b>Your device</b>"]
+    yourScreen("<b>Screen</b><br/><small>React</small>")
+    yourVault("<b>🔑 Vault</b><br/><small>Rust in WebAssembly</small><br/><small>the keys stay here</small>")
+    yourScreen <--> yourVault
+  end
+
+  subgraph them["<b>The other device</b>"]
+    theirScreen("<b>Screen</b><br/><small>React</small>")
+    theirVault("<b>🔑 Vault</b><br/><small>Rust in WebAssembly</small><br/><small>the keys stay here</small>")
+    theirScreen <--> theirVault
+  end
+
+  subgraph server["<b>Server: carries what it cannot read</b>"]
+    gateway{{"<b>Gateway</b><br/><small>Envoy, the front door</small>"}}
+    rooms("<b>Rooms</b><br/><small>creates and destroys</small>")
+    relay("<b>Relay</b><br/><small>carries the envelopes</small>")
+    calls("<b>Calls</b><br/><small>lets a call in</small>")
+    redis[("<b>Redis</b><br/><small>in memory only, with a deadline</small>")]
+    turn("<b>coturn</b><br/><small>passes on voice and video</small>")
+    gateway --> rooms & relay & calls
+    rooms & relay --> redis
+    calls --> turn
+  end
+
+  you <-- "🔒 all sealed" --> server
+  them <-- "🔒 all sealed" --> server
+
+  classDef screen fill:#c3e9ff,stroke:#0b7cc6,color:#0c1a33
+  classDef vault fill:#ffd60a,stroke:#dea400,color:#0c1a33
+  classDef door fill:#0b7cc6,stroke:#0c1a33,color:#fff
+  classDef service fill:#cff5dd,stroke:#23a157,color:#0c1a33
+  classDef support fill:#e5dfff,stroke:#8f7fe0,color:#0c1a33
+  classDef group fill:none,stroke:#0b7cc6
+  class yourScreen,theirScreen screen
+  class yourVault,theirVault vault
+  class gateway door
+  class rooms,relay,calls service
+  class redis,turn support
+  class you,them,server group
+```
+
+The drawing shows the path of a conversation. Left out of it are Caddy, which delivers the files of
+the app, OpenBao, which keeps the secrets of the server, and Grafana, which only sees totals.
+
+The folders:
 
 ```
 apps/
@@ -126,15 +223,3 @@ invite to breaking into the server (in Portuguese).
 <p align="center">
   <img src="docs/images/viewer.webp" alt="The animated viewer: the two devices at the sides and the server in the middle" width="900">
 </p>
-
-| Command                 | What it does                                               |
-| ----------------------- | ---------------------------------------------------------- |
-| `pnpm dev`              | Everything, reloading as you edit                          |
-| `pnpm check`            | Style, types and quick tests, in Rust and TypeScript       |
-| `pnpm test:integration` | The real services, including attacks against them          |
-| `pnpm test:e2e`         | Whole conversations, in Chromium and Firefox               |
-| `pnpm test:extremes`    | Kills servers in the middle of a conversation; 100 MB file |
-| `pnpm format`           | Tidies the style of the code                               |
-
-The `integration` and `e2e` tests need `pnpm dev` or `pnpm stack:up` running; `extremes` needs
-`pnpm stack:up`.
